@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panier — Maison Noire</title>
+  <style>
+    body{margin:0;font-family:Inter;background:#0b0b0b;color:#eee;padding:28px}
+    .wrap{max-width:900px;margin:auto}
+    h1{font-family:'Playfair Display';font-size:32px;margin-bottom:20px;color:#fff}
+    .cart-item{display:flex;align-items:center;gap:18px;background:#111;padding:16px;border-radius:14px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.05)}
+    .cart-item img{width:90px;height:90px;border-radius:10px;object-fit:cover}
+    .cart-info{flex:1}
+    .cart-info h3{margin:0;font-family:'Playfair Display'}
+    .cart-info p{margin:6px 0;color:#bdb6af}
+    .price{color:#c9a94b;font-weight:700}
+    .empty{color:#bdb6af;font-size:15px;margin-top:20px}
+    .total{font-size:20px;margin-top:28px;font-weight:600;color:#c9a94b}
+    a.back{display:inline-block;margin-top:22px;color:#c9a94b;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+  <h1>Votre Panier</h1>
+  <button id="clearCartBtn" style="margin-bottom:18px;padding:10px 18px;border-radius:10px;background:#c9a94b;color:#222;font-weight:600;border:none;cursor:pointer">Vider le panier</button>
+  <div id="cartList"></div>
+  <div id="cartTotal" class="total"></div>
+  <a href="index.html" class="back">← Retour à la boutique</a>
+  </div>
+
+<script>
+  // Bouton pour vider le panier
+  document.getElementById('clearCartBtn').addEventListener('click', function() {
+    localStorage.removeItem('mn_cart');
+    window.location.reload();
+  });
+  // Même liste de produits que dans index.html
+  const products = [
+    { id: 'p1', title: 'Coffret Signature', price: 49.00, tag: 'Coffret', img: 'coffret.jpeg' },
+    { id: 'p2', title: 'Tablette Cacao 85%', price: 12.50, tag: 'Tablette', img: 'noir.jpeg' },
+    { id: 'p3', title: 'Assortiment Ganache (12)', price: 34.00, tag: 'Assortiment', img: 'coffretArtisanal.jpeg' },
+    { id: 'p4', title: 'Truffes au Champagne', price: 22.00, tag: 'Truffe', img: 'truffeChampagne.jpeg' },
+    { id: 'p5', title: 'Coffret Découverte (6)', price: 19.00, tag: 'Coffret', img: 'decouverte.jpeg' },
+    { id: 'p6', title: 'Tablette Origine Belize', price: 14.00, tag: 'Origine', img: 'beliz.jpeg' }
+  ];
+
+  // Lire le panier depuis localStorage (clé correcte)
+  const cart = JSON.parse(localStorage.getItem('mn_cart') || '{}');
+
+  const list = document.getElementById("cartList");
+  const totalEl = document.getElementById("cartTotal");
+
+  function getCartTotal() {
+    let total = 0;
+    Object.keys(cart).forEach(id => {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const qty = Number(cart[id]);
+      total += qty * prod.price;
+    });
+    return total;
+  }
+
+  if (Object.keys(cart).length === 0) {
+    list.innerHTML = '<div class="empty">Votre panier est vide.</div>';
+    totalEl.textContent = "Total : 0.00 €";
+  } else {
+    Object.keys(cart).forEach(id => {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const qty = Number(cart[id]);
+      const itemTotal = qty * prod.price;
+      list.innerHTML += `
+        <div class="cart-item">
+          <img src="${prod.img}" />
+          <div class="cart-info">
+            <h3>${prod.title}</h3>
+            <p>Quantité: ${qty}</p>
+          </div>
+          <div class="price">${prod.price.toFixed(2)} € x ${qty} = <strong>${itemTotal.toFixed(2)} €</strong></div>
+        </div>`;
+    });
+    const total = getCartTotal();
+    totalEl.textContent = "Total : " + total.toFixed(2) + " €";
+  }
+</script>
+</body>
+</html>
